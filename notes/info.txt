@@ -1,0 +1,212 @@
+Topics:
+    1. Foundations
+    2. API Design
+    3. Databases
+    4. Caching
+    5. Big Data
+    6. Production Infra
+
+SPOF - Single Point of Failure
+    - any component that can fail and cause the system to stop working
+
+Databases:
+    - SQL / NoSQL
+
+    - SQL:
+        - Data is well strcutured with clear relationships between tables.
+        - Strong Consistency and transactional integrity.
+        - Transactions: (ACID) - Atomicity, Consistency, Isolation, Durability. Where the serious of consecutive SQL operations are considered as a single unit of work.
+        - Examples: MySQL, PostgreSQL, SQLite, Oracle.
+
+    - NoSQL:
+        - Super-low latency for rapid responses.
+        - No fixed schema, flexible data models.
+        - Unstructured or semi-structured data.
+        - Scalable storage for massive data volumes.
+
+Servers:
+    Vertical / Horizontal Scaling:
+        - Vertical Scaling (Scaling up):
+            - Increasing the capacity of a single server.
+            - Resources limits.
+            - Limited by the server's hardware capacity.
+        - Horizontal Scaling (Scaling out):
+            - More suitable for high-traffic applications.
+            - Adding more servers to distribute the load.
+            - Managed by Load Balancers
+
+    Load Balancers:
+        - Distributes incoming traffic across multiple servers.
+        - Preventing a single sever from being overwhelmed by traffic or handling too much loads.
+
+        - 7 Load balancing algorithms:
+            - Round Robin
+                - send requests starting from 1 --> n
+            - Least Connections
+                - send requests to the server with the fewest active connections
+            - Least Response Time
+                - send requests to the server with the lowest response time
+            - IP Hash
+                - send requests to the server based on the client's IP address
+            - Weighted Algorithms:
+                - Weighted Round Robin
+                    - send requests to the server with the lowest load
+                - Weighted Least Connections
+                    - send requests to the server with the fewest active connections
+                - Weighted Least Response Time
+                    - send requests to the server with the lowest response time
+            - Geographical Algorithms:
+                - Geographical Round Robin
+                    - send requests to the server based on the client's geographical location
+            - Consistent Hashing
+                - send requests to the server based on a consistent hash of the request key
+
+        - Health Checks:
+            - Consistently monitored by the load balancer to ensure servers are healthy and available.
+
+        - Examples:
+            - Software Load Balancers:
+                - Nginx
+                    - Open-source, high-performance HTTP and reverse proxy server
+                - HAProxy
+                    - Open-source, high-performance TCP and HTTP load balancer
+                - Apache
+                    - Open-source, high-performance HTTP server
+            - Hardware Load Balancers:
+                - F5
+                    - Open-source, high-performance TCP and HTTP load balancer
+                - Citrix ADC
+                    - Open-source, high-performance TCP and HTTP load balancer
+            - Cloud Load Balancers:
+                - AWS ELB
+                    - Managed by AWS, high-performance TCP and HTTP load balancer
+                - Azure Load Balancer
+                    - Managed by Azure, high-performance TCP and HTTP load balancer
+                - Google Cloud Load Balancer
+                    - Managed by Google Cloud, high-performance TCP and HTTP load balancer
+
+    - Reduce SPOF:
+        - Add redundancy (adding multiple loadbalancers to distribute traffic across multiple servers)
+        - Health Checks & Monitoring:
+          - Consistently monitored by the load balancer to ensure servers are healthy and available.
+        - Self-Healing:
+          - Automatically adds or removes servers from the load balancer based on health checks.
+
+API Design:
+    - topics:
+        - Roles in System Architecture
+        - 3 most common API Styles
+        - 4 Key principles to make APIs
+        - Application protocol influencing API design decisions
+        - API Design Process
+
+    - API
+        - Application Programming Interface defines how applications interact with each other.
+        - Key Characteristics:
+            - Abstraction Mechanism:
+                - Provides a simplified, high-level interface for interacting with a system or service.
+            - Service Boundaries:
+                - Defines the boundaries and interfaces between different services or components.
+    - Core API Styles:
+        - REST (Representational State Transfer)
+            - HTTP-based protocol for web services
+            - Resource-based
+            - Stateless
+            - Standardized Methods:
+                - GET: Retrieve a resource
+                - POST: Create a resource
+                - PUT: Update a resource
+                - DELETE: Delete a resource
+                - PATCH: Partially update a resource
+                - OPTIONS: Retrieve supported methods for a resource
+                - HEAD: Retrieve headers for a resource
+        - GraphQL
+            - Query language for APIs
+            - Allows clients to request specific data from a server
+            - Single Endpoint
+            - Operations:
+                - Query: Retrieve data
+                - Mutation: Modify data
+                - Subscription: Receive real-time updates
+            - Minimal Round Trips
+        - gRPC
+            - Remote Procedure Call protocol
+            - High Performance RPC Framework
+            - Protocol Buffers:
+                - Binary serialization format for structured data with schema definition
+            - Service Definition Language (gRPC)
+                - Methods defined as RPCs in .proto files
+            - Communications Types:
+                - HTTP/2: HTTP/2-based protocol for gRPC
+                - Unary, Server Streaming, Client Streaming, Bi-directional Streaming
+
+        - REST vs GraphQL:
+            REST                                        |                       GraphQL
+            Resource-based endpoints                    |           Single Endpoint for all operations
+            Multiple Requests for related Data          |           Single Request for precise Data
+            HTTP Methods define operations              |           Operations defined in queries/mutations for operations
+            Fixed response structures                   |           Client Specific response structures
+            Explicit versioning (/v1, /v2)              |           Schema evolution without versioning
+            Built in HTTP caching                       |           Client caching
+            Example: GET /api/v1/users/123              |           Example: query {
+                    GET /api/v1/users/123/posts         |                       user(id: 123) {
+                    GET /api/v1/users/123/comments      |                           name
+                                                                                    posts { title, content}
+                                                                                    comments { text }
+                                                                                }
+                                                                            }
+
+        - 4 API Design Key Principles:
+            1. Consistent
+                - Consistent naming conventions & patterns, response formats, and error handling
+            2. Simplicity
+                - Focus on simplicity and ease of use and intuitive data models & design
+            3. Security
+                - Authentication and authorization, input validation and rate limiting
+            4. Performance
+                - Performance optimization, caching, pagination, minimize payloads, reduce round trips, and scalability
+
+        -  Protocol influences for API Design
+            HTTP -> RESTful APIs
+            Status Codes --> CRUD Operations
+            WebSockets --> GraphQL
+            gRPC --> Real Time APIs
+
+            - Key Considerations:
+                - Protocol choice affects performance, scalability, and strucuture and capabilities
+                - API Design must accomodate protocol limitations and leverage strengths
+
+        - API Design Process:
+            - Identify core use cases and requirements
+            - Define API scope and boundaries
+            - Determine Performance Requirements
+            - Consider Security Constraints
+
+        - Design Approaches:
+            - Top Down Approach
+                - Start with high-level design and work down to the implementation
+            - Bottom Up Approach
+                - Start with the existing data models and work up to the high-level design for capabilities
+            - Hybrid Approach
+                - Combine top-down and bottom-up approaches
+            - Contract first Approach
+                - Start with the contract and work up to the implementation
+
+        - LifeCycle Management:
+            - Design
+            - Development
+            - Testing
+            - Deployment
+            - Maintenance
+            - Deprecation & Retirement
+
+        - API Protocols:
+            - Role of API protocol in network stack
+            - HTTP vs. HTTPS
+            - WebSocket for real-time communication
+            - AMQP (Advanced Message Queuing Protocol)
+            - gRPC (Google Remote procedure call) for high-performance, low-latency communication
+
+    - RESTful APIs
+        - Representational State Transfer
+        -
